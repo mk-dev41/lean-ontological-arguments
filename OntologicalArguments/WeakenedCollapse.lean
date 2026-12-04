@@ -91,4 +91,39 @@ theorem complete_consistent :
   intro w φ
   exact (Classical.em (φ () w)).elim Or.inl Or.inr
 
+/-! ## Reflexivity cannot be dropped
+
+  Two worlds that see only each other: symmetric, but no world sees itself.
+  φ is positive at w iff φ holds of the one individual at the other world. -/
+
+def symModel : Model Bool Unit where
+  R := fun w v => v = !w
+  P := fun φ w => φ () (!w)
+  N := fun ψ w => ¬ ψ () (!w)
+
+/-- The axioms and completeness hold on a symmetric, irreflexive frame,
+    yet modal collapse fails. So `collapse_of_complete` needs reflexivity. -/
+theorem collapse_needs_reflexivity :
+    A1 symModel ∧ A2 symModel ∧ A3 symModel ∧ IsSymmetric symModel ∧
+    Complete symModel ∧ (∀ w, ¬ symModel.R w w) ∧
+    ¬ ∀ (p : Bool → Prop) (w : Bool), p w → Box symModel.R p w := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro _
+    exact ⟨fun _ _ => False, fun h => h⟩
+  · intro w _ _ hP hB hN
+    exact hN (hB (!w) rfl () hP)
+  · intro _ _ hφ v hv
+    subst hv
+    exact hφ
+  · intro w v h
+    subst h
+    cases w <;> rfl
+  · intro _ _
+    exact Classical.em _
+  · intro w h
+    cases w <;> cases h
+  · intro h
+    have hbad := h (fun b => b = true) true rfl false rfl
+    cases hbad
+
 end OntologicalArguments.WeakenedOA

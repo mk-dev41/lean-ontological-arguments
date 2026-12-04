@@ -26,3 +26,4 @@ open OntologicalArguments
 #print axioms WeakenedOA.g_not_complete
 #print axioms WeakenedOA.collapse_of_complete
 #print axioms WeakenedOA.complete_consistent
+#print axioms WeakenedOA.collapse_needs_reflexivity

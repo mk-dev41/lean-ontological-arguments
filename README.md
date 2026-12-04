@@ -51,6 +51,7 @@ models checked by Lean.
 | Weakened OA, non-trivial positivity (φ positive iff g has φ necessarily) | Symmetric (S5 frame) | Axioms hold, **no collapse** (`WeakenedOA.g_axioms`, `WeakenedOA.g_no_collapse`) |
 | That model satisfies Gödel's completeness axiom | — | **No** (`WeakenedOA.g_not_complete`) |
 | Weakened OA + completeness forces modal collapse | Reflexive + symmetric | Proved (`WeakenedOA.collapse_of_complete`) |
+| Same, on symmetric frames without reflexivity | Symmetric, irreflexive | **No collapse**: 2-world countermodel, so reflexivity is required (`WeakenedOA.collapse_needs_reflexivity`) |
 | Weakened OA + completeness consistent | Reflexive + symmetric | Model given (`WeakenedOA.complete_consistent`) |
 | C1 with a free variable | — | **Does not follow** (`WeakenedOA.C1_literal_fails`) |
 
@@ -64,7 +65,9 @@ library pins down why. Its axioms have a non-trivial model without collapse, in
 which a positive property can fail of some individuals and hold of others only
 contingently. That model violates Gödel's completeness axiom (φ or ¬φ is
 positive), and adding completeness forces collapse on reflexive symmetric
-frames. So the missing completeness axiom is what blocks collapse.
+frames. So the missing completeness axiom is what blocks collapse. Unlike
+Scott's variant, symmetry alone is not enough here: on a symmetric frame where
+no world sees itself, the axioms plus completeness hold without collapse.
 
 ## Axiom audit
 
