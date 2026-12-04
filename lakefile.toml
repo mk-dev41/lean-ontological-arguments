@@ -1,0 +1,5 @@
+name = "OntologicalArguments"
+defaultTargets = ["OntologicalArguments"]
+
+[[lean_lib]]
+name = "OntologicalArguments"
