@@ -2,8 +2,7 @@
 
 ![Lean build](../../actions/workflows/lean.yml/badge.svg)
 
-Machine-checked formalizations of ontological arguments, all built on one shared
-modal base, so their dependencies can be compared directly.
+Machine-checked formalizations of various ontological arguments. All checks built on one shared 'modal base', so their dependencies can be compared easily.
 
 Plain Lean 4 (v4.36.0), no Mathlib. Build with:
 
@@ -14,11 +13,11 @@ lake build
 ## Approach
 
 A shallow semantic embedding of modal logic (as in Benzmüller's Isabelle work):
-a proposition is a predicate on worlds, and □ / ◇ quantify over accessible worlds.
-No modal system is built in. Each system is a hypothesis about the accessibility
-relation `R` (reflexive, symmetric, transitive, Euclidean), so every theorem states
-exactly which frame conditions its proof needs. Countermodels are small finite
-models checked by Lean.
+- A proposition is denoted as a predicate on worlds
+- Modal operators like □ / ◇ quantify over accessible worlds.
+- No modal system is built in. Each system is a hypothesis about the accessibility
+relation `R` (reflexive, symmetric, transitive, euclidean), so every theorem states
+exactly which frame conditions its proof needs. 
 
 ## Files
 
@@ -27,7 +26,7 @@ models checked by Lean.
 | `OntologicalArguments/Modal.lean` | Shared base: □, ◇, validity, frame conditions, K / B / S4 / S5 |
 | `OntologicalArguments/MOA.lean` | Plantinga's modal ontological argument and the reverse argument |
 | `OntologicalArguments/GodelScott.lean` | Gödel's original axioms and Scott's variant |
-| `OntologicalArguments/WeakenedOA.lean` | The weakened Gödelian argument (A1–A3, Def 1, C1–C3, T1) |
+| `OntologicalArguments/WeakenedOA.lean` | A weakened Gödelian argument (A1–A3, Def 1, C1–C3, T1) |
 | `OntologicalArguments/WeakenedCollapse.lean` | What blocks modal collapse in the weakened argument |
 | `OntologicalArguments/Axioms.lean` | `#print axioms` audit of the main results |
 
@@ -55,19 +54,10 @@ models checked by Lean.
 | Weakened OA + completeness consistent | Reflexive + symmetric | Model given (`WeakenedOA.complete_consistent`) |
 | C1 with a free variable | — | **Does not follow** (`WeakenedOA.C1_literal_fails`) |
 
-An observation the MOA file makes precise: the MOA and RMOA are not formally
-symmetric. The reverse argument is valid in plain K, while the MOA needs
-symmetry (B). Given B, the two possibility premises exclude each other, and the
-dispute reduces to which one is better supported.
-
-The weakened argument avoids the collapse that Scott's variant suffers, and the
-library pins down why. Its axioms have a non-trivial model without collapse, in
-which a positive property can fail of some individuals and hold of others only
-contingently. That model violates Gödel's completeness axiom (φ or ¬φ is
-positive), and adding completeness forces collapse on reflexive symmetric
-frames. So the missing completeness axiom is what blocks collapse. Unlike
-Scott's variant, symmetry alone is not enough here: on a symmetric frame where
-no world sees itself, the axioms plus completeness hold without collapse.
+There is an observation the MOA file makes precise: the MOA and RMOA are not 
+'formally symmetric'. The reverse argument is valid in plain K, while the MOA presupposes
+symmetry (B). This observation was made originally in 'Symmetry Lost: A Modal Ontological 
+Argument for Atheism?' authored by Peter Fritz, Tien-Chun Lo & Joseph C. Schmid
 
 ## Axiom audit
 
