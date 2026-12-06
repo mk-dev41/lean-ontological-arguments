@@ -1,6 +1,2 @@
 import OntologicalArguments.Modal
-import OntologicalArguments.MOA
-import OntologicalArguments.GodelScott
 import OntologicalArguments.WeakenedOA
-import OntologicalArguments.WeakenedCollapse
-import OntologicalArguments.Axioms

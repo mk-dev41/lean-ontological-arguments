@@ -1,7 +1,8 @@
 import OntologicalArguments.Modal
 
 /-
-  Formalization of the weakened ontological argument (A1, A2, A3, Def 1, C1-C3, T1).
+  Formalization of the weakened ontological argument (A1*, A2*, A3, Def, C1-C3, T1).
+  Lean names A1 and A2 correspond to the paper's (A1*) and (A2*).
 
   Shallow embedding of higher-order modal logic in plain Lean 4:
     * propositions are predicates on worlds,
@@ -22,19 +23,19 @@ structure Model (W D : Type) where
 
 variable {W D : Type}
 
-/-- Def 1: AP(x) ≡ ∀φ(P(φ) → ☐φ(x)) -/
+/-- (Def): AP(x) ≡ ∀φ(P(φ) → ☐φ(x)) -/
 def AP (M : Model W D) (x : D) : W → Prop :=
   fun w => ∀ φ, M.P φ w → Box M.R (φ x) w
 
-/-- A1: ∃ψ N(ψ), at every world. -/
+/-- (A1*): ∃ψ N(ψ), at every world. -/
 def A1 (M : Model W D) : Prop :=
   ∀ w, ∃ ψ, M.N ψ w
 
-/-- A2: P(φ) ∧ ☐∀x(φ(x) → ψ(x)) → ¬N(ψ), at every world. -/
+/-- (A2*): P(φ) ∧ ☐∀x(φ(x) → ψ(x)) → ¬N(ψ), at every world. -/
 def A2 (M : Model W D) : Prop :=
   ∀ w φ ψ, M.P φ w → Box M.R (fun u => ∀ x, φ x u → ψ x u) w → ¬ M.N ψ w
 
-/-- A3: P(AP), at every world. -/
+/-- (A3): P(AP), at every world. -/
 def A3 (M : Model W D) : Prop :=
   ∀ w, M.P (AP M) w
 
@@ -82,7 +83,7 @@ theorem T1 (M : Model W D) (h1 : A1 M) (h2 : A2 M) (h3 : A3 M)
   have hxw : AP M x w := AP_necessary M h3 v x hx w (hB w v hv)
   exact fun u hu => ⟨x, AP_necessary M h3 w x hxw u hu⟩
 
-/-! ## Consistency: A1-A3 have a model on a symmetric frame -/
+/-! ## Consistency: (A1*), (A2*), (A3) have a model on a symmetric frame -/
 
 def trivialModel : Model Unit Unit where
   R := fun _ _ => True
@@ -96,68 +97,6 @@ theorem consistent :
   · exact fun w _ _ hP hB hN => hN (hB w trivial () hP)
   · exact fun _ _ hφ _ _ => hφ
   · exact fun _ _ _ => trivial
-
-/-! ## C1 with a free x (as literally written) does not follow -/
-
-def twoIndividuals : Model Unit Bool where
-  R := fun _ _ => True
-  P := fun φ w => φ true w
-  N := fun φ w => ¬ φ true w
-
-theorem C1_literal_fails :
-    A1 twoIndividuals ∧ A2 twoIndividuals ∧ A3 twoIndividuals ∧
-    ¬ ∀ (φ : Bool → Unit → Prop) (x : Bool) (w : Unit),
-        twoIndividuals.P φ w → Dia twoIndividuals.R (φ x) w := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · exact fun _ => ⟨fun _ _ => False, fun h => h⟩
-  · exact fun w _ _ hP hB hN => hN (hB w trivial true hP)
-  · exact fun _ _ hφ _ _ => hφ
-  · intro h
-    obtain ⟨_, _, hv⟩ := h (fun x _ => x = true) false () rfl
-    cases hv
-
-/-! ## Symmetry cannot be dropped: T1 fails on a reflexive, transitive frame -/
-
-/-- Worlds: `false` sees both worlds, `true` sees only itself. -/
-def s4Model : Model Bool Unit where
-  R := fun w v => w = false ∨ v = true
-  P := fun φ _ => ∀ x, φ x true
-  N := fun φ _ => ∀ x, ¬ φ x true
-
-theorem s4_axioms : A1 s4Model ∧ A2 s4Model ∧ A3 s4Model := by
-  refine ⟨?_, ?_, ?_⟩
-  · exact fun _ => ⟨fun _ _ => False, fun _ h => h⟩
-  · exact fun _ _ _ hP hB hN => hN () (hB true (Or.inr rfl) () (hP ()))
-  · intro _ x φ hφ v hv
-    rcases hv with h | rfl
-    · cases h
-    · exact hφ x
-
-theorem s4_frame :
-    (∀ w, s4Model.R w w) ∧
-    (∀ w v u, s4Model.R w v → s4Model.R v u → s4Model.R w u) ∧
-    ¬ IsSymmetric s4Model := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro w
-    cases w
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · intro w v u h1 h2
-    rcases h1 with h | rfl
-    · exact Or.inl h
-    · rcases h2 with h | h
-      · cases h
-      · exact Or.inr h
-  · intro h
-    rcases h false true (Or.inl rfl) with h' | h'
-    · cases h'
-    · cases h'
-
-theorem s4_not_T1 : ¬ Box s4Model.R (ExAP s4Model) false := by
-  intro h
-  obtain ⟨x, hx⟩ := h false (Or.inl rfl)
-  have hbad := hx (fun _ w => w = true) (fun _ => rfl) false (Or.inl rfl)
-  cases hbad
 
 /-! ## The axioms do not force modal collapse (p → ☐p) -/
 
